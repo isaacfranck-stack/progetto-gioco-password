@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gioco Password</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700&display=swap" rel="stylesheet" />
+    <style>
+
+      /* ===== RESET E BASE ===== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Share Tech Mono', monospace;
+        background-color: #000;
+        color: #00ff41;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      /* ===== CANVAS MATRIX DIETRO TUTTO ===== */
+      canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        opacity: 0.18;
+      }
+
+      /* ===== CONTENITORE PRINCIPALE ===== */
+      #app {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 30px;
+        border: 1px solid #00ff41;
+        border-radius: 4px;
+        box-shadow:
+          0 0 20px #00ff4155,
+          0 0 60px #00ff4122,
+          inset 0 0 20px #00ff410a;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(4px);
+        min-width: 360px;
+      }
+
+      /* ===== TITOLO ===== */
+      h1 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 42px;
+        color: #00ff41;
+        letter-spacing: 8px;
+        text-shadow:
+          0 0 10px #00ff41,
+          0 0 30px #00ff4188;
+        margin-bottom: 6px;
+        animation: glow 2.5s ease-in-out infinite alternate;
+      }
+
+      @keyframes glow {
+        from { text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff4188; }
+        to   { text-shadow: 0 0 20px #00ff41, 0 0 50px #00ff41cc, 0 0 80px #00ff4155; }
+      }
+
+      /* ===== SOTTOTITOLO ===== */
+      .sottotitolo {
+        color: #00aa2a;
+        font-size: 13px;
+        letter-spacing: 3px;
+        margin-bottom: 35px;
+        text-transform: uppercase;
+      }
+
+      /* ===== LE 5 CASELLE INPUT ===== */
+      #contenitoreInput {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .casella {
+        width: 65px;
+        height: 75px;
+        font-size: 34px;
+        font-family: 'Orbitron', sans-serif;
+        text-align: center;
+        background: #000;
+        color: #00ff41;
+        border: 1px solid #00ff41;
+        border-radius: 2px;
+        outline: none;
+        caret-color: #00ff41;
+        box-shadow: 0 0 8px #00ff4144, inset 0 0 8px #00ff410a;
+        transition: box-shadow 0.2s, border-color 0.2s;
+      }
+
+      .casella:focus {
+        border-color: #00ff41;
+        box-shadow: 0 0 16px #00ff41aa, inset 0 0 12px #00ff4122;
+      }
+
+      .casella.compilata {
+        animation: flash 0.2s ease;
+      }
+
+      @keyframes flash {
+        0%   { background: #00ff4133; }
+        100% { background: #000; }
+      }
+
+      /* ===== BOTTONE ===== */
+      button {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 14px;
+        letter-spacing: 4px;
+        padding: 14px 40px;
+        background: transparent;
+        color: #00ff41;
+        border: 1px solid #00ff41;
+        border-radius: 2px;
+        cursor: pointer;
+        margin-bottom: 28px;
+        text-transform: uppercase;
+        box-shadow: 0 0 10px #00ff4144;
+        transition: all 0.2s;
+      }
+
+      button:hover {
+        background: #00ff4122;
+        box-shadow: 0 0 20px #00ff41aa;
+      }
+
+      button:disabled {
+        color: #005510;
+        border-color: #005510;
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+
+      /* ===== MESSAGGIO RISULTATO ===== */
+      #messaggio {
+        font-size: 16px;
+        letter-spacing: 2px;
+        padding: 14px 24px;
+        border-radius: 2px;
+        display: none;
+        text-align: center;
+        width: 100%;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-6px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .verde {
+        background: #001a00;
+        border: 1px solid #00ff41;
+        color: #00ff41;
+        box-shadow: 0 0 12px #00ff4155;
+      }
+
+      .giallo {
+        background: #1a1200;
+        border: 1px solid #ffcc00;
+        color: #ffcc00;
+        box-shadow: 0 0 12px #ffcc0055;
+      }
+
+      .rosso {
+        background: #1a0000;
+        border: 1px solid #ff3333;
+        color: #ff3333;
+        box-shadow: 0 0 12px #ff333355;
+      }
+
+      /* ===== CONTATORE TENTATIVI ===== */
+      #tentativi {
+        margin-top: 18px;
+        color: #005510;
+        font-size: 12px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+
+    </style>
+    <script type="module" crossorigin src="/progetto-gioco-password/assets/index-0ZrNu9LI.js"></script>
+  </head>
+  <body>
+
+    <canvas id="matrix"></canvas>
+
+    <div id="app">
+
+      <h1>PASSWORD</h1>
+      <p class="sottotitolo">Inserisci la password di 5 cifre</p>
+
+      <div id="contenitoreInput">
+        <input class="casella" type="text" inputmode="numeric" maxlength="1" id="num0" />
+        <input class="casella" type="text" inputmode="numeric" maxlength="1" id="num1" />
+        <input class="casella" type="text" inputmode="numeric" maxlength="1" id="num2" />
+        <input class="casella" type="text" inputmode="numeric" maxlength="1" id="num3" />
+        <input class="casella" type="text" inputmode="numeric" maxlength="1" id="num4" />
+      </div>
+
+      <button id="bottoneVerifica">[ VERIFICA ]</button>
+
+      <div id="messaggio"></div>
+
+      <p id="tentativi">tentativi: 0</p>
+
+    </div>
+
+    <!-- animazione matrix -->
+    <script>
+      const canvas = document.getElementById("matrix")
+      const ctx = canvas.getContext("2d")
+
+      canvas.width  = window.innerWidth
+      canvas.height = window.innerHeight
+
+      const caratteri = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%"
+      const fontSize  = 14
+      const colonne   = Math.floor(canvas.width / fontSize)
+
+      const drops = []
+      for (let i = 0; i < colonne; i++) {
+        drops[i] = Math.random() * canvas.height
+      }
+
+      function disegnaMatrix() {
+        // sfondo semitrasparente per creare la scia
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)"
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+        ctx.fillStyle = "#00ff41"
+        ctx.font = fontSize + "px Share Tech Mono"
+
+        for (let i = 0; i < drops.length; i++) {
+          const carattere = caratteri[Math.floor(Math.random() * caratteri.length)]
+          ctx.fillText(carattere, i * fontSize, drops[i])
+
+          if (drops[i] > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0
+          }
+          drops[i] += fontSize
+        }
+      }
+
+      setInterval(disegnaMatrix, 45)
+
+      window.addEventListener("resize", function() {
+        canvas.width  = window.innerWidth
+        canvas.height = window.innerHeight
+      })
+    </script>
+
+
+  </body>
+</html>
